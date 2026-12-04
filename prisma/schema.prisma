@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Filme {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  titulo    String
+  genero    String
+  ano       Int
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Usuario {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  nome      String
+  username  String   @unique
+  email     String   @unique
+  senhaHash String
+  bio       String   @default("")
+  foto      String?
+  privado   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  listas Lista[]
+  avaliacoes Avaliacao[]
+seguindo   Seguidor[] @relation("Seguindo")
+seguidores Seguidor[] @relation("Seguidores")
+}
+
+model Lista {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  nome        String
+  descricao   String   @default("")
+  privada     Boolean  @default(false)
+  filmesIds   String[]
+  usuarioId   String   @db.ObjectId
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Avaliacao {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  nota       Int
+  comentario String  @default("")
+  usuarioId  String   @db.ObjectId
+  filmeId    String   @db.ObjectId
+  usuario    Usuario  @relation(fields: [usuarioId], references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([usuarioId, filmeId])
+}
+
+model Seguidor {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  seguidorId String   @db.ObjectId
+  seguidoId  String   @db.ObjectId
+  seguidor   Usuario  @relation("Seguindo", fields: [seguidorId], references: [id])
+  seguido    Usuario  @relation("Seguidores", fields: [seguidoId], references: [id])
+  createdAt  DateTime @default(now())
+  aprovado Boolean @default(true)
+
+  @@unique([seguidorId, seguidoId])
+}
